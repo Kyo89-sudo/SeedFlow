@@ -1,4 +1,4 @@
-# Compilazione SeedFlow 0.8.9.5 (C++20)
+# Compilazione SeedFlow 0.9.1 (C++20)
 
 Per produrre l'installer nativo, dopo la configurazione e la build del programma:
 
@@ -30,6 +30,8 @@ Output: `SeedFlow-Pronto/data-ora`; log: `COMPILAZIONE.log`. Il pacchetto includ
 
 `VCPKG_ROOT` viene letto prima di VsDevCmd; in assenza di un checkout valido, viene usata `.build-tools/vcpkg`.
 
+Serve libtorrent 2.1.3 o successivo. Se il port di vcpkg è più vecchio, `build.bat` aggiorna da solo il checkout in `.build-tools/vcpkg` (`git pull`); con un `VCPKG_ROOT` tuo si ferma e chiede di aggiornarlo.
+
 ## CMake manuale
 
 ```bat
@@ -42,4 +44,4 @@ ctest --test-dir build-win32 -C Release --output-on-failure
 
 I sorgenti e le risorse sono UTF-8; MSVC usa `/utf-8`, rc `/c65001`. Le icone sono già incluse: non occorre rigenerarle per compilare. Per modificarle: `python tools/make_icons.py` con Playwright e Chromium disponibili.
 
-Il progetto richiede C++20. La versione condivisa è in `src/version.h`, FileVersion `0.8.9.5`. Consulta [VERIFICA.txt](VERIFICA.txt) per le verifiche effettivamente eseguite e [BUILD-STATIC-RECIPE.txt](BUILD-STATIC-RECIPE.txt) per le dipendenze della build consegnata.
+Il progetto richiede C++20. La versione condivisa è in `src/version.h`, FileVersion `0.9.1.0`. Consulta [VERIFICA.txt](VERIFICA.txt) per le verifiche effettivamente eseguite e [BUILD-STATIC-RECIPE.txt](BUILD-STATIC-RECIPE.txt) per le dipendenze della build consegnata.

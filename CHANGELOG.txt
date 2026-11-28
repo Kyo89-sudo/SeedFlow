@@ -1,5 +1,24 @@
 SeedFlow — Changelog
 
+0.9.1 — 2026-11-28
+
+- libtorrent 2.1.3: correzioni di sicurezza e stabilità (cache del disco,
+  UPnP, web seed su IPv6, DHT, uTP, ordine dei file nei torrent ibridi).
+  build.bat richiede il port vcpkg 2.1.3 e aggiorna da solo il checkout
+  in .build-tools. Boost 1.92.0 e OpenSSL 3.6.5 sono già le più recenti.
+- Bandierine dei peer disegnate come immagini (atlante flag-icons, MIT):
+  le emoji delle bandiere non hanno glifi a colori su Windows e nella
+  colonna IP comparivano lettere o quadratini.
+- Identità: SeedFlow si presenta sempre come SeedFlow. Rimossi i preset
+  degli altri client e i campi personalizzati; le impostazioni salvate
+  con un'altra identità tornano a quella di SeedFlow. Restano il nome
+  nell'handshake e la modalità anonima.
+- Interfaccia: barra laterale con selezione a pillola e righe più alte,
+  barre di avanzamento a capsula, angoli arrotondati e barra del titolo
+  Mica su Windows 11. Icone invariate.
+- Codice: mainwindow.cpp e dialogs.cpp divisi in moduli (mw_*.cpp,
+  dlg_*.cpp); test di regressione aggiornati.
+
 0.8.9.5 — 2026-11-05
 
 - Corretta la barra dell'installer: avanzamento determinato dalla copia

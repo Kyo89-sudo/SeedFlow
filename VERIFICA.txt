@@ -1,3 +1,18 @@
+VERIFICHE SeedFlow 0.9.1 - 28/11/2026
+
+- NON ancora compilata con MSVC e NON eseguita: CTest, verifica visiva della
+  GUI e test con sciami reali vanno ripetuti con build.bat -RunTests.
+- Controllo di sintassi di tutti i sorgenti (src, tests, installer) con
+  clang 22 per x86_64-windows-gnu, header reali di libtorrent 2.1.3 e
+  Boost 1.92.0: 0 errori. Gli unici avvisi su funzioni inutilizzate
+  riguardano l'installer (funzioni usate solo nella build del disinstallatore).
+- Collegamento di prova degli oggetti di SeedFlow e del test di regressione
+  (lld-link, solo i simboli di libtorrent e della libreria standard lasciati
+  irrisolti): 0 simboli duplicati, nessuna funzione SeedFlow mancante dopo
+  la divisione in moduli.
+- API pubblica di libtorrent tra 2.1.2 e 2.1.3 confrontata: nessuna modifica
+  che tocchi SeedFlow.
+
 VERIFICHE SeedFlow 0.8.9.5 - 05/11/2026
 
 - Barra installer: controllo della progressione monotona fino al 100%,

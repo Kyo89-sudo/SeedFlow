@@ -96,7 +96,7 @@ build.bat -NoPause -RunTests
 
 Il risultato predefinito è un eseguibile statico x64. La prima compilazione prepara le dipendenze tramite vcpkg e può richiedere tempo. Opzioni, CMake manuale e creazione dell'installer sono descritti in [BUILDING.md](BUILDING.md).
 
-La 0.8.9.5 è stata compilata con Visual Studio 2026 e ha superato i test CTest di motore, GUI e installer: [VERIFICA.txt](VERIFICA.txt) riporta copertura e controlli manuali.
+Le verifiche effettivamente eseguite su ogni versione, con i limiti, sono in [VERIFICA.txt](VERIFICA.txt).
 
 ## Segnalazioni
 
