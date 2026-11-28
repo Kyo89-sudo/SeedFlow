@@ -131,20 +131,15 @@ int wmain(int argc, wchar_t** argv) {
         check(!sf::parse_double(L"1e9999", decimal) && decimal == 1.25, "decimal overflow rejected");
         sf::AppSettings settings;
         libtorrent::entry e(libtorrent::entry::dictionary_t);
-        e["user_agent"] = "SeedFlow/0.8.0";
+        // Identities of other clients saved by 0.9.0 and earlier are dropped on load.
+        e["user_agent"] = "qBittorrent/5.3.0"; e["peer_id_prefix"] = "-qB5300-"; e["client_name"] = "qBittorrent/5.3.0";
+        e["send_client_name"] = 0;
         e["download_dir"] = sf::narrow(text);
         std::vector<char> encoded;
         libtorrent::bencode(std::back_inserter(encoded), e);
-        check(sf::parse_settings(encoded, settings) && settings.user_agent == SF_USER_AGENT &&
-            sf::widen(settings.download_dir) == text, "settings UTF-8 and default version migration");
-        e["user_agent"] = "Custom/1.0";
-        encoded.clear(); libtorrent::bencode(std::back_inserter(encoded), e);
-        check(sf::parse_settings(encoded, settings) && settings.user_agent == "Custom/1.0", "custom user agent preserved");
-        e["user_agent"] = "qBittorrent/5.1.4"; e["peer_id_prefix"] = "-qB5140-"; e["client_name"] = "qBittorrent/5.1.4";
-        encoded.clear(); libtorrent::bencode(std::back_inserter(encoded), e);
-        check(sf::parse_settings(encoded, settings) && settings.user_agent == "qBittorrent/5.3.0" && settings.peer_id_prefix == "-qB5300-",
-              "previous client preset follows the updated one");
-        e["user_agent"] = "Custom/1.0"; e["peer_id_prefix"] = ""; e["client_name"] = "";
+        check(sf::parse_settings(encoded, settings) && !settings.send_client_name &&
+            sf::widen(settings.download_dir) == text, "settings UTF-8, old client identity ignored");
+        check(sf::sf_peer_prefix().rfind("-SF", 0) == 0 && sf::sf_peer_prefix().size() == 8, "SeedFlow peer ID prefix");
         {
             sf::g.settings.recent_dirs.clear();
             for (int i = 0; i < 10; ++i) sf::remember_dir("C:\\Dati\\" + std::to_string(i));
@@ -484,7 +479,7 @@ int wmain(int argc, wchar_t** argv) {
         }
         auto user_agent = resource_text(module, IDD_PG_IDENTITY);
         check(user_agent.find(L"Modalità anonima") != std::wstring::npos, "compiled dialog accent intact");
-        check(user_agent.find(L"Campi vuoti = identità SeedFlow.") != std::wstring::npos, "long dialog label not truncated");
+        check(user_agent.find(L"La modalità anonima può ridurre i peer: alcuni client e tracker la rifiutano.") != std::wstring::npos, "long dialog label not truncated");
         check(resource_text(module, IDD_LIMITS).find(L"Limiti di velocità del torrent") != std::wstring::npos, "compiled dialog title accent intact");
         check(sf::about_version_line().find(L"Versione " SF_VERSION_WSTRING L" ") != std::wstring::npos, "About shows the current version");
         {

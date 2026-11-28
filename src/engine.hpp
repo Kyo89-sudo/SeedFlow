@@ -83,9 +83,11 @@ struct EngineConfig {
     int disk_io = 0;               // 0 default, 1 pread, 2 mmap, 3 posix
     int port = 51413;
     bool dht = true, upnp = true, natpmp = true, lsd = true, pex = true, ipv6 = true;
-    std::string user_agent = SF_USER_AGENT;
     std::filesystem::path state_dir;   // resume files and DHT state
 };
+
+// Peer ID prefix SeedFlow announces ("-SF0910-" for 0.9.1), built from version.h.
+std::string sf_peer_prefix();
 
 enum class AddResult { Ok, Duplicate, Error };
 
@@ -139,9 +141,8 @@ public:
     bool set_queue(int downloads, int seeds);
     bool set_encryption(int mode);
     void set_preallocate(bool on) { preallocate_ = on; }
-    bool set_user_agent(std::string const& ua);
-    // peer_prefix: peer ID prefix (empty = SeedFlow), client: handshake name (empty = none sent)
-    bool set_identity(std::string const& peer_prefix, std::string const& client);
+    // SF_CLIENT_NAME in the extension handshake, or nothing (privacy / anonymous mode).
+    bool set_send_client_name(bool send);
     bool set_int(std::string const& name, int value, std::string& error);
     bool set_bool(std::string const& name, bool value, std::string& error);
     bool get_int(std::string const& name, bool current, int& value) const;

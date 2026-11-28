@@ -40,10 +40,9 @@ struct AppSettings {
     bool trim_when_hidden = true;
     bool start_paused = false;
     bool confirm_remove = true;
-    std::string user_agent = SF_USER_AGENT;
-    std::string peer_id_prefix;     // empty = SeedFlow (-SFxyz0-, from the version)
-    std::string client_name;        // handshake client version; empty = SF_CLIENT_NAME
-    bool send_client_name = true;   // client name in the BitTorrent extension handshake
+    // SeedFlow always identifies as itself (SF_USER_AGENT, peer ID -SFxyzw-): from 0.9.1 the
+    // other clients' presets are gone and the old user_agent/peer_id_prefix/client_name keys are ignored.
+    bool send_client_name = true;   // SF_CLIENT_NAME in the BitTorrent extension handshake
     bool anonymous_mode = false;    // libtorrent anonymous_mode: hides client identification
     bool start_minimized = true;    // "start with Windows" launches with --tray
     // torrent creation dialog (last choices)

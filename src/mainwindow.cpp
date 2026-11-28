@@ -1353,9 +1353,7 @@ void apply_session_settings() {
     e.set_queue(s.active_downloads, s.active_seeds);
     e.set_encryption(s.encryption);
     e.set_preallocate(s.preallocate);
-    e.set_user_agent(s.user_agent);
-    e.set_identity(s.peer_id_prefix, (s.send_client_name && !s.anonymous_mode)
-        ? (s.client_name.empty() ? std::string(SF_CLIENT_NAME) : s.client_name) : std::string());
+    e.set_send_client_name(s.send_client_name && !s.anonymous_mode);
     e.set_bool("anonymous_mode", s.anonymous_mode, err);
     e.set_bool("announce_to_all_trackers", s.announce_all_trackers, err);
     e.set_bool("announce_to_all_tiers", s.announce_all_tiers, err);
@@ -2272,7 +2270,6 @@ static int run(HINSTANCE inst, int show) {
     }
     cfg.port = g.settings.port;
     cfg.dht = g.settings.dht; cfg.pex = g.settings.pex; cfg.ipv6 = g.settings.ipv6; cfg.upnp = g.settings.upnp; cfg.natpmp = g.settings.natpmp; cfg.lsd = g.settings.lsd;
-    cfg.user_agent = g.settings.user_agent;
     cfg.state_dir = state_dir();
     std::string err;
     if (!g.engine.start(cfg, err)) {

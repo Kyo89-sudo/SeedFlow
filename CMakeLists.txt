@@ -21,7 +21,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(LibtorrentRasterbar CONFIG REQUIRED)
+find_package(LibtorrentRasterbar 2.1.3 CONFIG REQUIRED)
 get_target_property(SF_TORRENT_DEFINITIONS LibtorrentRasterbar::torrent-rasterbar INTERFACE_COMPILE_DEFINITIONS)
 if(SF_STATIC_RUNTIME AND SF_TORRENT_DEFINITIONS MATCHES "TORRENT_LINKING_SHARED")
   message(FATAL_ERROR "Static build requested, but libtorrent is shared. Use x64-windows-static or SF_STATIC_RUNTIME=OFF.")

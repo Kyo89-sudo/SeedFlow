@@ -49,7 +49,6 @@ using namespace std::chrono_literals;
 
 namespace sf {
 
-static char const* const kVersion = SF_VERSION_STRING;
 
 Engine::Engine() = default;
 Engine::~Engine() { if (session_) stop(3s); }
@@ -85,9 +84,9 @@ bool Engine::start(EngineConfig const& cfg, std::string& error) {
             catch (...) { params = lt::session_params(); }
         }
         auto& s = params.settings;
-        s.set_str(lt::settings_pack::user_agent, cfg.user_agent);
-        s.set_str(lt::settings_pack::peer_fingerprint, lt::generate_fingerprint("SF", SF_VERSION_MAJOR, SF_VERSION_MINOR, SF_VERSION_PATCH, SF_VERSION_BUILD));
-        s.set_str(lt::settings_pack::handshake_client_version, std::string("SeedFlow ") + kVersion);
+        s.set_str(lt::settings_pack::user_agent, SF_USER_AGENT);
+        s.set_str(lt::settings_pack::peer_fingerprint, sf_peer_prefix());
+        s.set_str(lt::settings_pack::handshake_client_version, SF_CLIENT_NAME);
         s.set_str(lt::settings_pack::listen_interfaces, listen_string(cfg.port, cfg.ipv6));
         ipv6_ = cfg.ipv6;
         s.set_bool(lt::settings_pack::enable_dht, cfg.dht);
@@ -663,20 +662,13 @@ bool Engine::set_encryption(int mode) {
     session_->apply_settings(p);
     return true;
 }
-bool Engine::set_user_agent(std::string const& ua) {
-    if (!session_ || ua.empty() || ua.size() > 120) return false;
-    lt::settings_pack p;
-    p.set_str(lt::settings_pack::user_agent, ua);
-    session_->apply_settings(p);
-    return true;
+std::string sf_peer_prefix() {
+    return lt::generate_fingerprint("SF", SF_VERSION_MAJOR, SF_VERSION_MINOR, SF_VERSION_PATCH, SF_VERSION_BUILD);
 }
-bool Engine::set_identity(std::string const& peer_prefix, std::string const& client) {
+bool Engine::set_send_client_name(bool send) {
     if (!session_) return false;
-    std::string prefix = peer_prefix.empty() ? lt::generate_fingerprint("SF", SF_VERSION_MAJOR, SF_VERSION_MINOR, SF_VERSION_PATCH, SF_VERSION_BUILD) : peer_prefix;
-    if (prefix.size() > 20) prefix.resize(20);
     lt::settings_pack p;
-    p.set_str(lt::settings_pack::peer_fingerprint, prefix);
-    p.set_str(lt::settings_pack::handshake_client_version, client);
+    p.set_str(lt::settings_pack::handshake_client_version, send ? SF_CLIENT_NAME : "");
     session_->apply_settings(p);
     return true;
 }

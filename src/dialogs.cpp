@@ -317,23 +317,6 @@ bool dlg_trackers(HWND owner, std::wstring& text) {
     return DialogBoxParamW(g.inst, MAKEINTRESOURCEW(IDD_TRACKERS), owner, trackers_proc, reinterpret_cast<LPARAM>(&text)) == IDOK && !text.empty();
 }
 
-// ------------------------------------------------------------------ user agent / identity
-struct UaPreset { wchar_t const* name; char const* agent; char const* peer; char const* client; };
-// Versions checked 22 October 2026: qBittorrent 5.3.0, Transmission 4.1.3, Deluge 2.2.0 (release tags on GitHub).
-// peer = peer ID prefix.
-static UaPreset const kUaPresets[] = {
-    {L"SeedFlow " SF_VERSION_WSTRING L" (predefinito)", SF_USER_AGENT, "", ""},
-    {L"qBittorrent 5.3.0", "qBittorrent/5.3.0", "-qB5300-", "qBittorrent/5.3.0"},
-    {L"Transmission 4.1.3", "Transmission/4.1.3", "-TR4130-", "Transmission 4.1.3"},
-    {L"Deluge 2.2.0", "Deluge/2.2.0 libtorrent/2.0.11.0", "-DE220s-", "Deluge 2.2.0"},
-    {L"libtorrent 2.1.2", "libtorrent/2.1.2.0", "-LT2120-", "libtorrent/2.1.2.0"},
-    {L"Personalizzato", nullptr, nullptr, nullptr},
-};
-static bool valid_ascii(std::wstring const& v, std::size_t max) {
-    if (v.size() > max) return false;
-    for (wchar_t c : v) if (c < 32 || c > 126) return false;
-    return true;
-}
 // ------------------------------------------------------------------ performance
 static void perf_fill(HWND dlg, std::map<std::string, int> const& values) {
     auto const& fields = tuning::memory_fields();
@@ -546,60 +529,25 @@ static INT_PTR CALLBACK pg_queue(HWND dlg, UINT msg, WPARAM, LPARAM) {
     return FALSE;
 }
 
+// Privacy: SeedFlow always presents itself as SeedFlow; only the handshake name and
+// libtorrent's anonymous mode can be changed.
 static INT_PTR CALLBACK pg_identity(HWND dlg, UINT msg, WPARAM wp, LPARAM) {
     auto& s = g.settings;
-    int const custom = static_cast<int>(std::size(kUaPresets)) - 1;
-    auto set_fields_editable = [&](bool on) {
-        for (int id : {IDC_UA_VALUE, IDC_UA_PEERID, IDC_UA_CLIENT}) SendDlgItemMessageW(dlg, id, EM_SETREADONLY, !on, 0);
-    };
+    auto sync = [dlg] { EnableWindow(GetDlgItem(dlg, IDC_UA_HANDSHAKE), !checked(dlg, IDC_UA_ANON)); };
     switch (msg) {
-    case WM_INITDIALOG: {
-        int sel = custom;
-        for (int i = 0; i < custom; ++i) {
-            combo_add(dlg, IDC_UA_PRESET, kUaPresets[i].name);
-            auto const& p = kUaPresets[i];
-            bool peer_ok = p.peer ? s.peer_id_prefix == p.peer : s.peer_id_prefix.empty();
-            bool client_ok = p.client ? s.client_name == p.client : s.client_name.empty();
-            if (s.user_agent == p.agent && peer_ok && client_ok) sel = i;
-        }
-        combo_add(dlg, IDC_UA_PRESET, kUaPresets[custom].name);
-        combo_sel(dlg, IDC_UA_PRESET, sel);
-        set_text(dlg, IDC_UA_VALUE, widen(s.user_agent));
-        set_text(dlg, IDC_UA_PEERID, widen(s.peer_id_prefix));
-        set_text(dlg, IDC_UA_CLIENT, widen(s.client_name));
-        set_fields_editable(sel == custom);
+    case WM_INITDIALOG:
+        set_text(dlg, IDC_UA_VALUE, L"User-Agent " SF_USER_AGENT_W L"  ·  peer ID " + widen(sf_peer_prefix()));
         check(dlg, IDC_UA_HANDSHAKE, s.send_client_name);
         check(dlg, IDC_UA_ANON, s.anonymous_mode);
+        sync();
         return TRUE;
-    }
     case WM_COMMAND:
-        if (LOWORD(wp) == IDC_UA_PRESET && HIWORD(wp) == CBN_SELCHANGE) {
-            int sel = combo_get(dlg, IDC_UA_PRESET);
-            bool is_custom = sel == custom || sel < 0;
-            set_fields_editable(is_custom);
-            if (!is_custom) {
-                auto const& p = kUaPresets[sel];
-                set_text(dlg, IDC_UA_VALUE, widen(p.agent));
-                set_text(dlg, IDC_UA_PEERID, widen(p.peer ? p.peer : ""));
-                set_text(dlg, IDC_UA_CLIENT, widen(p.client ? p.client : ""));
-            } else SetFocus(GetDlgItem(dlg, IDC_UA_VALUE));
-            return TRUE;
-        }
+        if (LOWORD(wp) == IDC_UA_ANON) { sync(); return TRUE; }
         break;
-    case WM_PAGE_APPLY: {
-        std::wstring ua = get_text(dlg, IDC_UA_VALUE), peer = get_text(dlg, IDC_UA_PEERID), client = get_text(dlg, IDC_UA_CLIENT);
-        if (ua.empty() || !valid_ascii(ua, 120)) { MessageBoxW(dlg, L"User-Agent: da 1 a 120 caratteri ASCII stampabili.", L"SeedFlow", MB_ICONWARNING); return page_result(dlg, false); }
-        if (!valid_ascii(peer, 20)) { MessageBoxW(dlg, L"Prefisso peer ID: massimo 20 caratteri ASCII (formato tipico -XX1234-).", L"SeedFlow", MB_ICONWARNING); return page_result(dlg, false); }
-        if (!valid_ascii(client, 60)) { MessageBoxW(dlg, L"Nome client: massimo 60 caratteri ASCII.", L"SeedFlow", MB_ICONWARNING); return page_result(dlg, false); }
-        bool changed = narrow(ua) != s.user_agent || narrow(peer) != s.peer_id_prefix || narrow(client) != s.client_name;
-        s.user_agent = narrow(ua);
-        s.peer_id_prefix = narrow(peer);
-        s.client_name = narrow(client);
+    case WM_PAGE_APPLY:
         s.send_client_name = checked(dlg, IDC_UA_HANDSHAKE);
         s.anonymous_mode = checked(dlg, IDC_UA_ANON);
-        if (changed) log_line(L"Identità client: UA «" + ua + L"», peer ID " + (peer.empty() ? std::wstring(L"SeedFlow predefinito") : peer));
         return page_result(dlg, true);
-    }
     }
     return FALSE;
 }
@@ -1399,7 +1347,7 @@ static std::wstring about_text() {
     line(L"Compilato con clang " + widen(__clang_version__) + L", " + widen(__DATE__));
 #endif
     line(L"Sistema: " + windows_version());
-    line(L"Identità: " + widen(g.settings.user_agent.empty() ? std::string(SF_USER_AGENT) : g.settings.user_agent));
+    line(L"Identità: " SF_USER_AGENT_W L", peer ID " + widen(sf_peer_prefix()));
     line(L"Porta di ascolto: " + std::to_wstring(g.settings.port));
     line(L"Dati e impostazioni: " + app_data_dir().wstring());
     line(L"Cartella di download: " + widen(download_dir()));

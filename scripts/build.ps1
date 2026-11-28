@@ -16,6 +16,7 @@ $triplet = if ($SharedLibraries) { 'x64-windows' } else { 'x64-windows-static' }
 $config = if ($DebugBuild) { 'Debug' } else { 'Release' }
 # VsDevCmd may set VCPKG_ROOT to the VS bundle (not a classic checkout): read it first.
 $requestedVcpkgRoot = $env:VCPKG_ROOT
+$minLibtorrent = [version]'2.1.3'   # tenere allineato con CMakeLists.txt e BUILD-STATIC-RECIPE.txt
 
 function Select-VcpkgRoot([string]$Requested, [string]$Fallback) {
     if (!$Requested) { return $Fallback }
@@ -102,7 +103,16 @@ try {
     if (!(Test-Path -LiteralPath $env:VCPKG_ROOT)) { Run $git @('clone', '--depth', '1', 'https://github.com/microsoft/vcpkg.git', $env:VCPKG_ROOT) }
     $vcpkg = Join-Path $env:VCPKG_ROOT 'vcpkg.exe'
     if (!(Test-Path -LiteralPath $vcpkg)) { Run (Join-Path $env:VCPKG_ROOT 'bootstrap-vcpkg.bat') @('-disableMetrics') }
-    if (!(Test-Path -LiteralPath (Join-Path $env:VCPKG_ROOT 'ports\libtorrent\vcpkg.json'))) { throw 'Port vcpkg libtorrent assente: aggiorna il checkout vcpkg (git pull).' }
+    $port = Join-Path $env:VCPKG_ROOT 'ports\libtorrent\vcpkg.json'
+    $portVersion = { if (Test-Path -LiteralPath $port) { [version]((Get-Content -LiteralPath $port -Raw | ConvertFrom-Json).version) } else { [version]'0.0' } }
+    if ((& $portVersion) -lt $minLibtorrent) {
+        # Checkout gestito da build.bat: si aggiorna da solo. Uno indicato da VCPKG_ROOT resta all'utente.
+        if ($env:VCPKG_ROOT -eq [IO.Path]::GetFullPath((Join-Path $root '.build-tools\vcpkg'))) {
+            Run $git @('-C', $env:VCPKG_ROOT, 'pull', '--ff-only')
+            Run (Join-Path $env:VCPKG_ROOT 'bootstrap-vcpkg.bat') @('-disableMetrics')
+        }
+        if ((& $portVersion) -lt $minLibtorrent) { throw "Serve libtorrent $minLibtorrent nel port vcpkg (trovato $(& $portVersion)): esegui git pull in $env:VCPKG_ROOT." }
+    }
 
     $stage = 'libtorrent (statico) e dipendenze'
     # core: senza WebTorrent; deprfun: API compatibili (TORRENT_ABI_VERSION=2).

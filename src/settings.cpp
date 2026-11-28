@@ -112,21 +112,7 @@ static bool parse_settings(std::vector<char> const& buf, AppSettings& s) {
                 s.recent_dirs.emplace_back(rd.list_at(i).string_value());
     s.start_paused = gi(d, "start_paused", 0) != 0;
     s.confirm_remove = gi(d, "confirm_remove", 1) != 0;
-    s.user_agent = gs(d, "user_agent", def.user_agent);
-    if (s.user_agent.rfind("SeedFlow/", 0) == 0) s.user_agent = SF_USER_AGENT; // follow app updates
     s.send_client_name = gi(d, "send_client_name", 1) != 0;
-    s.peer_id_prefix = gs(d, "peer_id_prefix", "");
-    s.client_name = gs(d, "client_name", "");
-    // Presets of earlier versions follow the updated ones (same client, current release).
-    struct PresetUpdate { char const *ua, *peer, *client, *new_ua, *new_peer, *new_client; };
-    static PresetUpdate const kPresetUpdates[] = {
-        {"qBittorrent/5.1.4", "-qB5140-", "qBittorrent/5.1.4", "qBittorrent/5.3.0", "-qB5300-", "qBittorrent/5.3.0"},
-        {"Transmission/4.1.1", "-TR4110-", "Transmission 4.1.1", "Transmission/4.1.3", "-TR4130-", "Transmission 4.1.3"},
-    };
-    for (auto const& u : kPresetUpdates)
-        if (s.user_agent == u.ua && s.peer_id_prefix == u.peer && s.client_name == u.client) {
-            s.user_agent = u.new_ua; s.peer_id_prefix = u.new_peer; s.client_name = u.new_client;
-        }
     s.anonymous_mode = gi(d, "anonymous_mode", 0) != 0;
     s.port = gint(d, "port", def.port);
     s.dht = gi(d, "dht", 1) != 0; s.upnp = gi(d, "upnp", 1) != 0;
@@ -213,9 +199,8 @@ bool save_settings(AppSettings const& s, std::string& error) {
         e["show_peer_flags"] = s.show_peer_flags; e["geoip_dir"] = s.geoip_dir;
         e["graph_range"] = s.graph_range; e["graph_source"] = s.graph_source; e["graph_flags"] = s.graph_flags;
         { lt::entry::list_type dirs; for (auto const& d2 : s.recent_dirs) dirs.emplace_back(d2); e["recent_dirs"] = dirs; }
-        e["confirm_remove"] = s.confirm_remove; e["user_agent"] = s.user_agent;
-        e["send_client_name"] = s.send_client_name;
-        e["peer_id_prefix"] = s.peer_id_prefix; e["client_name"] = s.client_name; e["anonymous_mode"] = s.anonymous_mode;
+        e["confirm_remove"] = s.confirm_remove;
+        e["send_client_name"] = s.send_client_name; e["anonymous_mode"] = s.anonymous_mode;
         e["port"] = s.port; e["dht"] = s.dht; e["upnp"] = s.upnp; e["natpmp"] = s.natpmp; e["lsd"] = s.lsd; e["pex"] = s.pex; e["ipv6"] = s.ipv6; e["announce_all_trackers"] = s.announce_all_trackers; e["announce_all_tiers"] = s.announce_all_tiers;
         e["encryption"] = s.encryption; e["auto_port_check"] = s.auto_port_check; e["random_port_start"] = s.random_port_start;
         e["down_kib"] = s.down_kib; e["up_kib"] = s.up_kib;
@@ -310,8 +295,6 @@ LegacyImport import_legacy(AppSettings& s) {
     boolean("EnableDht", s.dht); boolean("EnableUpnp", s.upnp); boolean("EnableNatPmp", s.natpmp);
     boolean("EnableLsd", s.lsd); boolean("CloseToTray", s.close_to_tray); boolean("PreallocateFiles", s.preallocate);
     str("DownloadFolder", s.download_dir);
-    std::string ua; str("UserAgent", ua);
-    if (!ua.empty() && ua.rfind("SeedFlow/", 0) != 0) s.user_agent = ua;
     r.folder = s.download_dir;
     std::regex src("\"Source\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
     for (auto it = std::sregex_iterator(text.begin(), text.end(), src); it != std::sregex_iterator(); ++it) {

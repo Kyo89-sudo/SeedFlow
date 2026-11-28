@@ -320,18 +320,13 @@ IDD_PG_IDENTITY DIALOGEX 0, 0, 276, 272
 STYLE DS_SHELLFONT | DS_CONTROL | WS_CHILD
 FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
-    LTEXT           "Preset (User-Agent, peer ID e nome nell'handshake)", -1, 0, 0, 276, 9
-    COMBOBOX        IDC_UA_PRESET, 0, 11, 276, 140, CBS_DROPDOWNLIST | WS_TABSTOP
-    LTEXT           "User-Agent HTTP (tracker e web seed)", -1, 0, 30, 276, 9
-    EDITTEXT        IDC_UA_VALUE, 0, 41, 276, 13, ES_AUTOHSCROLL | WS_TABSTOP
-    LTEXT           "Prefisso peer ID (es. -qB5300-)", -1, 0, 60, 134, 9
-    EDITTEXT        IDC_UA_PEERID, 0, 71, 134, 13, ES_AUTOHSCROLL | WS_TABSTOP
-    LTEXT           "Nome nell'handshake", -1, 142, 60, 134, 9
-    EDITTEXT        IDC_UA_CLIENT, 142, 71, 134, 13, ES_AUTOHSCROLL | WS_TABSTOP
-    AUTOCHECKBOX    "Invia il nome del client nell'handshake", IDC_UA_HANDSHAKE, 0, 90, 276, 10
-    AUTOCHECKBOX    "Modalità anonima (nasconde client, versione e porta)", IDC_UA_ANON, 0, 104, 276, 10
-    LTEXT           "Il resto del peer ID è casuale. Si emulano User-Agent, prefisso e nome, non il comportamento di rete.", -1, 0, 120, 276, 18
-    LTEXT           "Alcuni tracker privati accettano solo client noti: aggirarne la whitelist viola le loro regole (rischio di ban). Campi vuoti = identità SeedFlow.", -1, 0, 142, 276, 26
+    GROUPBOX        "Identità", -1, 0, 0, 276, 46
+    LTEXT           "SeedFlow si presenta sempre come SeedFlow a tracker, web seed e peer.", -1, 8, 13, 260, 9
+    LTEXT           "", IDC_UA_VALUE, 8, 28, 260, 9, SS_NOPREFIX | SS_ENDELLIPSIS
+    GROUPBOX        "Privacy", -1, 0, 54, 276, 62
+    AUTOCHECKBOX    "Invia il nome del client nell'handshake", IDC_UA_HANDSHAKE, 8, 68, 260, 10
+    AUTOCHECKBOX    "Modalità anonima (nasconde client, versione e porta)", IDC_UA_ANON, 8, 84, 260, 10
+    LTEXT           "La modalità anonima può ridurre i peer: alcuni client e tracker la rifiutano.", -1, 8, 100, 260, 9
 END
 
 IDD_PG_SYSTEM DIALOGEX 0, 0, 276, 272

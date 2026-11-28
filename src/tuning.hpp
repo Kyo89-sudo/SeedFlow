@@ -1,5 +1,5 @@
 // SeedFlow - presets derived from libtorrent's min_memory_usage() and
-// high_performance_seed() (src/session.cpp, libtorrent 2.1.2) and the libtorrent
+// high_performance_seed() (src/session.cpp, libtorrent 2.1.3) and the libtorrent
 // tuning guide. Names/units are libtorrent settings_pack names/units.
 #pragma once
 #include <map>
