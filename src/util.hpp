@@ -25,6 +25,9 @@ bool parse_int(std::wstring const& text, long long& out);
 // was added complete, divide by the completed size instead of returning infinity.
 double effective_ratio(std::int64_t downloaded, std::int64_t uploaded, std::int64_t total_done);
 
+// Windows 11: rounded corners and Mica title bar (ignored on Windows 10).
+void apply_window_style(void* hwnd);
+
 std::filesystem::path app_data_dir();      // %LOCALAPPDATA%\SeedFlow
 std::filesystem::path state_dir();         // %LOCALAPPDATA%\SeedFlow\State
 std::filesystem::path default_download_dir();

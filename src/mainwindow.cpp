@@ -156,7 +156,8 @@ static void create_fonts() {
 }
 static void create_imagelists() {
     using namespace icons;
-    for (HIMAGELIST* il : {&g.il_main_bar, &g.il_toolbar, &g.il_states, &g.il_filters, &g.il_small}) if (*il) { ImageList_Destroy(*il); *il = nullptr; }
+    for (HIMAGELIST* il : {&g.il_main_bar, &g.il_toolbar, &g.il_states, &g.il_filters, &g.il_small, &g.il_sidebar_rows})
+        if (*il) { ImageList_Destroy(*il); *il = nullptr; }
     // order = toolbar image indices
     Id tb[] = {IcAdd, IcMagnet, IcPlay, IcPause, IcRemove, IcDelete, IcUp, IcDown, IcSuperseed, IcRatio, IcWizard,
                IcStats, IcDiagnostics, IcRefresh, IcCopy, IcDelete, IcPreferences, IcCreate};
@@ -165,7 +166,8 @@ static void create_imagelists() {
     Id st[SiCount] = {IcDownload, IcUpload, IcPause, IcQueue, IcChecking, IcMagnet, IcError, IcCheck, IcMoving};
     g.il_states = make_imagelist(st, SiCount, scale(16));
     Id fl[] = {IcAll, IcDownload, IcUpload, IcCheck, IcSuperseed, IcPause, IcError};
-    g.il_filters = make_imagelist(fl, static_cast<int>(std::size(fl)), scale(16));
+    g.il_filters = make_imagelist(fl, static_cast<int>(std::size(fl)), scale(16));   // drawn by on_filters_customdraw
+    g.il_sidebar_rows = ImageList_Create(1, scale(30), ILC_COLOR32, 1, 0);
     Id sm[] = {IcInfo, IcTracker, IcPeers, IcFile, IcLog, IcCheck, IcRefresh, IcError, IcQueue, IcRemove, IcSpeed};
     g.il_small = make_imagelist(sm, static_cast<int>(std::size(sm)), scale(16));
 }
@@ -643,6 +645,7 @@ static void show_tab(int tab) {
 }
 
 // ------------------------------------------------------------------ filters
+static COLORREF const kSidebarBg = RGB(243, 245, 248);
 static wchar_t const* const kFilterNames[] = {L"Tutti", L"In download", L"In seeding", L"Completati", L"Attivi", L"In pausa", L"Con errori"};
 static bool passes(int filter, TorrentView const& v) {
     switch (filter) {
@@ -1742,8 +1745,8 @@ static void create_children(HWND hwnd) {
     ListView_SetExtendedListViewStyle(g.filters, LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER);
     SetWindowTheme(g.filters, L"Explorer", nullptr);
     SendMessageW(g.filters, WM_SETFONT, reinterpret_cast<WPARAM>(g.font), FALSE);
-    ListView_SetImageList(g.filters, g.il_filters, LVSIL_SMALL);
-    ListView_SetBkColor(g.filters, RGB(243, 245, 248));
+    ListView_SetImageList(g.filters, g.il_sidebar_rows, LVSIL_SMALL);
+    ListView_SetBkColor(g.filters, kSidebarBg);
     ListView_SetTextBkColor(g.filters, CLR_NONE);
     add_columns(g.filters, {{L"Filtro", 160}});
     for (int i = 0; i < 7; ++i) {
@@ -1814,7 +1817,7 @@ static void apply_fonts_after_dpi() {
     SendMessageW(g.toolbar, TB_SETIMAGELIST, 0, reinterpret_cast<LPARAM>(g.il_main_bar));
     SendMessageW(g.tracker_bar, TB_SETIMAGELIST, 0, reinterpret_cast<LPARAM>(g.il_toolbar));
     ListView_SetImageList(g.list, g.il_states, LVSIL_SMALL);
-    ListView_SetImageList(g.filters, g.il_filters, LVSIL_SMALL);
+    ListView_SetImageList(g.filters, g.il_sidebar_rows, LVSIL_SMALL);
     ListView_SetImageList(g.trackers, g.il_small, LVSIL_SMALL);
     TabCtrl_SetImageList(g.tabs, g.il_small);
     for (HWND w : {g.filters, g.list, g.tabs, g.trackers, g.peers, g.files, g.status, g.toolbar, g.tracker_bar})
@@ -1829,6 +1832,37 @@ static void apply_fonts_after_dpi() {
 }
 
 // ------------------------------------------------------------------ notifications
+// Sidebar in the macOS style: rounded tinted pill for the selection, softer one on hover.
+static LRESULT on_filters_customdraw(NMLVCUSTOMDRAW* cd) {
+    if (cd->nmcd.dwDrawStage == CDDS_PREPAINT) return CDRF_NOTIFYITEMDRAW;
+    if (cd->nmcd.dwDrawStage != CDDS_ITEMPREPAINT) return CDRF_DODEFAULT;
+    int const item = static_cast<int>(cd->nmcd.dwItemSpec);
+    HDC dc = cd->nmcd.hdc;
+    RECT row{}, client{};
+    ListView_GetItemRect(g.filters, item, &row, LVIR_BOUNDS);
+    GetClientRect(g.filters, &client);
+    row.left = client.left; row.right = client.right;
+    HBRUSH bg = CreateSolidBrush(kSidebarBg);
+    FillRect(dc, &row, bg);
+    DeleteObject(bg);
+    bool const selected = ListView_GetItemState(g.filters, item, LVIS_SELECTED) != 0;
+    bool const hot = (cd->nmcd.uItemState & CDIS_HOT) != 0;
+    RECT pill = row;
+    InflateRect(&pill, -scale(6), -scale(1));
+    if (selected) paint::rounded_rect(dc, pill, scale(7), paint::mix(paint::kBlue, RGB(255, 255, 255), GetFocus() == g.filters ? 0.80 : 0.87));
+    else if (hot) paint::rounded_rect(dc, pill, scale(7), paint::mix(paint::kGray, kSidebarBg, 0.88));
+    int const icon = scale(16), x = pill.left + scale(8);
+    ImageList_Draw(g.il_filters, item, dc, x, row.top + (row.bottom - row.top - icon) / 2, ILD_TRANSPARENT);
+    wchar_t text[64]{};
+    ListView_GetItemText(g.filters, item, 0, text, 64);
+    RECT tr{x + icon + scale(8), row.top, pill.right - scale(6), row.bottom};
+    HGDIOBJ old = SelectObject(dc, selected ? g.bold : g.font);
+    SetBkMode(dc, TRANSPARENT);
+    SetTextColor(dc, selected ? paint::kNavy : paint::kText);
+    DrawTextW(dc, text, -1, &tr, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+    SelectObject(dc, old);
+    return CDRF_SKIPDEFAULT;
+}
 static LRESULT on_list_customdraw(NMLVCUSTOMDRAW* cd) {
     switch (cd->nmcd.dwDrawStage) {
     case CDDS_PREPAINT: return CDRF_NOTIFYITEMDRAW;
@@ -1910,6 +1944,8 @@ static LRESULT on_notify(NMHDR* nm) {
         case NM_DBLCLK: open_selected_folder(); return 0;
         default: break;
         }
+    } else if (nm->hwndFrom == g.filters && nm->code == NM_CUSTOMDRAW) {
+        return on_filters_customdraw(reinterpret_cast<NMLVCUSTOMDRAW*>(nm));
     } else if (nm->hwndFrom == g.filters && nm->code == LVN_ITEMCHANGED) {
         auto* lv = reinterpret_cast<NMLISTVIEW*>(nm);
         if ((lv->uNewState & LVIS_SELECTED) && lv->iItem >= 0 && lv->iItem != g.filter) { g.filter = lv->iItem; rebuild_visible(); refresh_details(true); }
@@ -1966,6 +2002,7 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
     case WM_CREATE:
         g.main = hwnd;
+        apply_window_style(hwnd);
         g.dpi = GetDpiForWindow(hwnd);
         paint::set_dpi(g.dpi);
         create_children(hwnd);

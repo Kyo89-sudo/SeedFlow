@@ -51,7 +51,7 @@ add_executable(SeedFlow WIN32
 target_compile_definitions(SeedFlow PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00)
 target_link_libraries(SeedFlow PRIVATE
   LibtorrentRasterbar::torrent-rasterbar
-  comctl32 shlwapi shell32 ole32 uuid uxtheme winhttp iphlpapi ws2_32 psapi)
+  comctl32 shlwapi shell32 ole32 uuid uxtheme winhttp iphlpapi ws2_32 psapi dwmapi)
 
 if(MSVC)
   target_compile_options(SeedFlow PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/utf-8;/W4;/permissive-;/EHsc;/Zc:__cplusplus;/MP>")
@@ -84,7 +84,7 @@ if(SF_BUILD_TESTS)
     src/dialogs.cpp src/engine.cpp src/netcheck.cpp src/icons.cpp src/paint.cpp src/speed_graph.cpp src/creator.cpp src/util.cpp)
   target_compile_definitions(SeedFlowRegression PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00)
   target_link_libraries(SeedFlowRegression PRIVATE LibtorrentRasterbar::torrent-rasterbar
-    comctl32 shlwapi shell32 ole32 uuid uxtheme winhttp iphlpapi ws2_32 psapi)
+    comctl32 shlwapi shell32 ole32 uuid uxtheme winhttp iphlpapi ws2_32 psapi dwmapi)
   if(MSVC)
     target_compile_options(SeedFlowRegression PRIVATE /utf-8 /W4 /permissive- /EHsc /Zc:__cplusplus /MP)
   else()

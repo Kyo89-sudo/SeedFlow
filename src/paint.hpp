@@ -15,8 +15,11 @@ inline constexpr COLORREF kGreen = RGB(0x2E, 0x9B, 0x45), kDGreen = RGB(0x1E, 0x
 void set_dpi(UINT dpi);                             // per-monitor DPI of the main window
 COLORREF mix(COLORREF a, COLORREF b, double t);     // t = 0 -> a, 1 -> b
 
+// Anti-aliased rounded rectangle (selection pills, sidebar highlight). edge = CLR_INVALID: no outline.
+void rounded_rect(HDC dc, RECT rc, double radius, COLORREF fill, COLORREF edge = CLR_INVALID);
+
 enum class Bar { Solid, Striped, Indeterminate };
-// Progress bar inside rc: track (tint + outline) and fill (solid / animated stripes /
+// Capsule progress bar inside rc: track (tint + outline) and fill (solid / animated stripes /
 // moving segment). Text is centred, white over the fill and dark over the track.
 void progress_bar(HDC dc, RECT rc, double fraction, COLORREF color, Bar kind, unsigned phase,
                   std::wstring const& text, HFONT font);

@@ -1,6 +1,7 @@
 #include "util.hpp"
 #include "win.hpp"
 #include <psapi.h>
+#include <dwmapi.h>
 #include <shlobj.h>
 #include <shellapi.h>
 #include <algorithm>
@@ -110,6 +111,13 @@ double effective_ratio(std::int64_t downloaded, std::int64_t uploaded, std::int6
     std::int64_t base = downloaded < total_done / 100 ? total_done : downloaded;
     if (base <= 0) return uploaded > 0 ? INFINITY : 0.0;
     return static_cast<double>(uploaded) / static_cast<double>(base);
+}
+
+void apply_window_style(void* hwnd) {
+    // Attribute values from the Windows 11 SDK, spelled out so older SDKs still build.
+    int const round = 2 /*DWMWCP_ROUND*/, mica = 2 /*DWMSBT_MAINWINDOW*/;
+    DwmSetWindowAttribute(static_cast<HWND>(hwnd), 33 /*DWMWA_WINDOW_CORNER_PREFERENCE*/, &round, sizeof round);
+    DwmSetWindowAttribute(static_cast<HWND>(hwnd), 38 /*DWMWA_SYSTEMBACKDROP_TYPE*/, &mica, sizeof mica);
 }
 
 std::filesystem::path app_data_dir() {

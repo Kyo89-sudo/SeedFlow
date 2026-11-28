@@ -86,12 +86,30 @@ void text_two_tone(HDC dc, RECT rc, int split_x, std::wstring const& text, HFONT
 
 void set_dpi(UINT dpi) { g_dpi = dpi ? dpi : 96; }
 
+void rounded_rect(HDC dc, RECT rc, double radius, COLORREF fill, COLORREF edge) {
+    int const w = rc.right - rc.left, h = rc.bottom - rc.top;
+    if (w <= 0 || h <= 0) return;
+    radius = std::clamp(radius, 0.0, std::min(w, h) / 2.0);
+    double const stroke = std::max(1.0, dpi_px(dc, 1) * 1.0);
+    Canvas cv(w, h);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            double const d = sd_round(x + 0.5, y + 0.5, 0, 0, w, h, radius);
+            double const cov = std::clamp(0.5 - d, 0.0, 1.0);
+            if (cov <= 0) continue;
+            cv.put(x, y, fill, cov);
+            if (edge != CLR_INVALID)
+                cv.put(x, y, edge, std::clamp(0.5 - std::abs(d + stroke / 2) + stroke / 2, 0.0, 1.0));
+        }
+    cv.blit(dc, rc.left, rc.top);
+}
+
 void progress_bar(HDC dc, RECT rc, double fraction, COLORREF color, Bar kind, unsigned phase,
                   std::wstring const& text, HFONT font) {
     int w = rc.right - rc.left, h = rc.bottom - rc.top;
     if (w <= 2 || h <= 2) return;
     fraction = std::clamp(fraction, 0.0, 1.0);
-    double radius = std::min(h / 2.0, static_cast<double>(dpi_px(dc, 3)));
+    double radius = h / 2.0;                                    // capsule, as in macOS
     double stroke = std::max(1.0, dpi_px(dc, 1) * 1.0);
     COLORREF track = mix(color, RGB(255, 255, 255), 0.86);      // the icons' 18% tint, slightly lighter
     COLORREF edge = mix(color, RGB(255, 255, 255), 0.35);

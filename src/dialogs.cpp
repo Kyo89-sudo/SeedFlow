@@ -685,6 +685,7 @@ static INT_PTR CALLBACK prefs_proc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_INITDIALOG: {
         SetWindowLongPtrW(dlg, DWLP_USER, lp);
         c = reinterpret_cast<PrefsCtx*>(lp);
+        apply_window_style(dlg);
         HWND tree = GetDlgItem(dlg, IDC_PREFTREE);
         SetWindowTheme(tree, L"Explorer", nullptr);
         UINT dpi = GetDpiForWindow(dlg);
