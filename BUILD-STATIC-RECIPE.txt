@@ -46,7 +46,7 @@ OPENSSL_ROOT_DIR=<openssl-install>, OPENSSL_USE_STATIC_LIBS=ON,
 OPENSSL_MSVC_STATIC_RT=ON, Boost_DIR=<boost-prefix>/share/boost.
 Compilazione MSBuild con TrackFileAccess=false e installazione CMake.
 
-SeedFlow e test: cl /std:c++17 /MT /O2 /utf-8 /W4 /permissive- /EHsc.
+SeedFlow e test: cl /std:c++20 /MT /O2 /utf-8 /W4 /permissive- /EHsc.
 Definizioni pubbliche libtorrent del target statico, TORRENT_ABI_VERSION=2.
 Risorse: rc /c65001. Link GUI: /SUBSYSTEM:WINDOWS /MANIFEST:NO.
 Stesse versioni e sorgenti dell'edizione r11; cambia il collegamento.

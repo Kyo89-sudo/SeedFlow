@@ -145,9 +145,9 @@
 #define IDC_R_NONE              411
 #define IDC_R_CUSTOM            412
 #define IDC_R_CURRENT           413
-#define IDC_UA_VALUE            421
-#define IDC_UA_HANDSHAKE        422
-#define IDC_UA_ANON             423
+#define IDC_IDENTITY_TEXT       421
+#define IDC_SEND_CLIENT_NAME    422
+#define IDC_ANONYMOUS           423
 #define IDC_STATUS              430
 #define IDC_PREFTREE            440
 #define IDC_PAGETITLE           441

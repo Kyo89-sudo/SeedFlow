@@ -36,7 +36,15 @@ set_property(SOURCE res/SeedFlow.rc APPEND PROPERTY OBJECT_DEPENDS ${SF_RC_INPUT
 
 add_executable(SeedFlow WIN32
   src/mainwindow.cpp
+  src/mw_add.cpp
+  src/mw_commands.cpp
+  src/mw_details.cpp
+  src/mw_layout.cpp
+  src/mw_status.cpp
   src/dialogs.cpp
+  src/dlg_create.cpp
+  src/dlg_info.cpp
+  src/dlg_prefs.cpp
   src/engine.cpp
   src/settings.cpp
   src/geoip.cpp
@@ -81,7 +89,7 @@ option(SF_BUILD_TESTS "Build offline Windows regression tests" OFF)
 if(SF_BUILD_TESTS)
   enable_testing()
   add_executable(SeedFlowRegression tests/regression.cpp
-    src/dialogs.cpp src/engine.cpp src/netcheck.cpp src/icons.cpp src/paint.cpp src/speed_graph.cpp src/creator.cpp src/util.cpp)
+    src/dialogs.cpp src/dlg_create.cpp src/dlg_info.cpp src/dlg_prefs.cpp src/engine.cpp src/netcheck.cpp src/icons.cpp src/paint.cpp src/speed_graph.cpp src/creator.cpp src/util.cpp)
   target_compile_definitions(SeedFlowRegression PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00)
   target_link_libraries(SeedFlowRegression PRIVATE LibtorrentRasterbar::torrent-rasterbar
     comctl32 shlwapi shell32 ole32 uuid uxtheme winhttp iphlpapi ws2_32 psapi dwmapi)

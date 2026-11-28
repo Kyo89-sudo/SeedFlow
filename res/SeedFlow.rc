@@ -322,10 +322,10 @@ FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Identità", -1, 0, 0, 276, 46
     LTEXT           "SeedFlow si presenta sempre come SeedFlow a tracker, web seed e peer.", -1, 8, 13, 260, 9
-    LTEXT           "", IDC_UA_VALUE, 8, 28, 260, 9, SS_NOPREFIX | SS_ENDELLIPSIS
+    LTEXT           "", IDC_IDENTITY_TEXT, 8, 28, 260, 9, SS_NOPREFIX | SS_ENDELLIPSIS
     GROUPBOX        "Privacy", -1, 0, 54, 276, 62
-    AUTOCHECKBOX    "Invia il nome del client nell'handshake", IDC_UA_HANDSHAKE, 8, 68, 260, 10
-    AUTOCHECKBOX    "Modalità anonima (nasconde client, versione e porta)", IDC_UA_ANON, 8, 84, 260, 10
+    AUTOCHECKBOX    "Invia il nome del client nell'handshake", IDC_SEND_CLIENT_NAME, 8, 68, 260, 10
+    AUTOCHECKBOX    "Modalità anonima (nasconde client, versione e porta)", IDC_ANONYMOUS, 8, 84, 260, 10
     LTEXT           "La modalità anonima può ridurre i peer: alcuni client e tracker la rifiutano.", -1, 8, 100, 260, 9
 END
 

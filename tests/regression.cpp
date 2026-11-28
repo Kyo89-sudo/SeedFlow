@@ -1,6 +1,12 @@
 // Offline tests exercise the production implementation without opening its GUI,
 // starting a torrent session, touching user settings or changing the clipboard.
+// The main window modules are compiled into the test so their internal helpers can be checked.
 #include "../src/mainwindow.cpp"
+#include "../src/mw_add.cpp"
+#include "../src/mw_commands.cpp"
+#include "../src/mw_details.cpp"
+#include "../src/mw_layout.cpp"
+#include "../src/mw_status.cpp"
 #include "../src/settings.cpp"
 #include "../src/geoip.cpp"
 #include "../src/flag_codes.hpp"
